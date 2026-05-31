@@ -1,0 +1,151 @@
+<%- include('../partials/head', { pageTitle: event.title }) %>
+<%- include('../partials/nav') %>
+
+<section class="section-pad">
+  <div class="container">
+    <a href="/browse" class="back-link mb-4 d-inline-block">← Back to Events</a>
+
+    <div class="row g-5">
+      <!-- Left: Event Info -->
+      <div class="col-lg-8">
+        <!-- Cover Image -->
+        <% if (event.image) { %>
+          <div class="event-detail-img mb-4"><img src="<%= event.image %>" alt="<%= event.title %>"/></div>
+        <% } else { %>
+          <div class="event-detail-placeholder mb-4">
+            <% const icons = {'Conference':'🎤','Workshop':'🛠️','Meetup':'🤝','Concert':'🎵','Sports':'🏆','Festival':'🎊','Other':'🎉'}; %>
+            <span><%= icons[event.category] || '🎉' %></span>
+          </div>
+        <% } %>
+
+        <!-- Title + Badges -->
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <span class="badge-cat"><%= event.category %></span>
+          <% if (event.isOnline) { %><span class="badge-online">🌐 Online</span><% } %>
+          <% if (event.status === 'cancelled') { %><span class="badge-cancelled">Cancelled</span><% } %>
+          <% if (event.ticketPrice === 0) { %><span class="badge-free">Free Entry</span><% } %>
+        </div>
+
+        <h1 class="event-detail-title"><%= event.title %></h1>
+
+        <!-- Meta row -->
+        <div class="event-detail-meta">
+          <div class="meta-item">📅 <strong><%= new Date(event.date).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) %></strong></div>
+          <div class="meta-item">🕐 <strong><%= event.time %></strong></div>
+          <div class="meta-item">📍 <strong><%= event.isOnline ? 'Online Event' : event.location %></strong></div>
+          <div class="meta-item">👥 <strong><%= event.registrations.length %> / <%= event.capacity %> registered</strong></div>
+          <% if (event.ticketPrice > 0) { %>
+            <div class="meta-item">🎟️ <strong>₹<%= event.ticketPrice %> per ticket</strong></div>
+          <% } %>
+        </div>
+
+        <!-- Description -->
+        <div class="event-detail-body mt-4">
+          <h4>About this Event</h4>
+          <p><%- event.description.replace(/\n/g,'<br>') %></p>
+        </div>
+
+        <!-- Tags -->
+        <% if (event.tags && event.tags.length > 0) { %>
+          <div class="event-tags mt-3">
+            <% event.tags.forEach(tag => { %><span class="tag">#<%= tag %></span><% }) %>
+          </div>
+        <% } %>
+
+        <!-- Organizer -->
+        <div class="organizer-card mt-4">
+          <div class="organizer-avatar"><%= event.organizer.name.charAt(0).toUpperCase() %></div>
+          <div>
+            <p class="organizer-label">Organized by</p>
+            <p class="organizer-name"><%= event.organizer.name %></p>
+            <% if (event.organizer.bio) { %><p class="organizer-bio"><%= event.organizer.bio %></p><% } %>
+          </div>
+        </div>
+
+        <!-- Admin Controls -->
+        <% if (isOrganizer) { %>
+          <div class="organizer-controls mt-4">
+            <a href="/events/<%= event._id %>/edit" class="btn btn-outline-dark">✏️ Edit Event</a>
+            <a href="/dashboard/event/<%= event._id %>/attendees" class="btn btn-outline-dark">👥 View Attendees</a>
+            <form action="/events/<%= event._id %>/delete" method="POST" class="d-inline"
+              onsubmit="return confirm('Delete this event permanently?')">
+              <button type="submit" class="btn btn-outline-danger">🗑️ Delete</button>
+            </form>
+          </div>
+        <% } %>
+      </div>
+
+      <!-- Right: Registration Card -->
+      <div class="col-lg-4">
+        <div class="reg-card sticky-top" style="top:80px">
+          <% if (event.status === 'cancelled') { %>
+            <div class="text-center py-4">
+              <p class="text-danger fw-bold fs-5">This event has been cancelled.</p>
+            </div>
+          <% } else if (event.registrations.length >= event.capacity) { %>
+            <div class="reg-card-header">
+              <h5>Registration</h5>
+              <span class="reg-price"><%= event.ticketPrice > 0 ? '₹' + event.ticketPrice : 'Free' %></span>
+            </div>
+            <div class="text-center py-3">
+              <p class="text-muted">😔 This event is fully booked.</p>
+            </div>
+          <% } else if (!user) { %>
+            <div class="reg-card-header">
+              <h5>Register for this Event</h5>
+              <span class="reg-price"><%= event.ticketPrice > 0 ? '₹' + event.ticketPrice : 'Free' %></span>
+            </div>
+            <p class="text-muted">You need an account to register.</p>
+            <a href="/auth/login" class="btn btn-primary w-100 btn-lg">Login to Register</a>
+            <p class="text-center mt-2 text-muted small">Don't have an account? <a href="/auth/register">Sign up free</a></p>
+          <% } else if (isRegistered) { %>
+            <div class="reg-card-header">
+              <h5>You're Registered! ✅</h5>
+            </div>
+            <p class="text-muted">You have a spot at this event.</p>
+            <% if (event.isOnline && event.onlineLink) { %>
+              <a href="<%= event.onlineLink %>" target="_blank" class="btn btn-primary w-100 mb-2">Join Online →</a>
+            <% } %>
+            <form action="/events/<%= event._id %>/cancel-registration" method="POST">
+              <button type="submit" class="btn btn-outline-danger w-100"
+                onclick="return confirm('Cancel your registration?')">Cancel Registration</button>
+            </form>
+          <% } else { %>
+            <div class="reg-card-header">
+              <h5>Register for this Event</h5>
+              <span class="reg-price"><%= event.ticketPrice > 0 ? '₹' + event.ticketPrice : 'Free' %></span>
+            </div>
+            <form action="/events/<%= event._id %>/register" method="POST">
+              <div class="mb-3">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="name" class="form-control" value="<%= user.name %>" required/>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control" value="<%= user.email %>" required/>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Phone</label>
+                <input type="tel" name="phone" class="form-control" placeholder="Your phone number" required/>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Number of Tickets</label>
+                <select name="tickets" class="form-select">
+                  <% for(let i=1;i<=Math.min(5, event.capacity - event.registrations.length);i++) { %>
+                    <option value="<%= i %>"><%= i %></option>
+                  <% } %>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary w-100 btn-lg">
+                <%= event.ticketPrice > 0 ? 'Register — ₹' + event.ticketPrice : 'Register for Free' %>
+              </button>
+              <p class="text-center text-muted small mt-2"><%= event.capacity - event.registrations.length %> spots remaining</p>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

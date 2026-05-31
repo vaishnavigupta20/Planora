@@ -1,0 +1,61 @@
+<%- include('partials/head', { pageTitle: 'Browse Events' }) %>
+<%- include('partials/nav') %>
+
+<div class="page-hero">
+  <div class="container">
+    <h1 class="page-hero-title">Browse Events</h1>
+    <p class="page-hero-sub">Discover events happening near you and online</p>
+
+    <!-- Search + Filter -->
+    <form action="/browse" method="GET" class="browse-form mt-4">
+      <div class="row g-2">
+        <div class="col-md-6">
+          <input type="text" name="q" class="form-control form-control-lg" placeholder="Search events..." value="<%= q %>"/>
+        </div>
+        <div class="col-md-4">
+          <select name="category" class="form-select form-select-lg">
+            <option value="">All Categories</option>
+            <% categories.forEach(cat => { %>
+              <option value="<%= cat %>" <%= selected === cat ? 'selected' : '' %>><%= cat %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-primary btn-lg w-100">Search</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<section class="section-pad">
+  <div class="container">
+    <!-- Category Pills -->
+    <div class="category-pills mb-4">
+      <a href="/browse" class="pill <%= !selected ? 'active' : '' %>">All</a>
+      <% categories.forEach(cat => { %>
+        <a href="/browse?category=<%= cat %>" class="pill <%= selected === cat ? 'active' : '' %>"><%= cat %></a>
+      <% }) %>
+    </div>
+
+    <% if (events.length === 0) { %>
+      <div class="empty-state text-center py-5">
+        <div style="font-size:3rem">🔍</div>
+        <h5 class="mt-3">No events found</h5>
+        <p class="text-muted">Try adjusting your search or filters.</p>
+        <a href="/browse" class="btn btn-outline-dark mt-2">Clear Filters</a>
+      </div>
+    <% } else { %>
+      <p class="text-muted mb-3"><%= events.length %> event<%= events.length !== 1 ? 's' : '' %> found</p>
+      <div class="row g-4">
+        <% events.forEach(ev => { %>
+          <div class="col-md-6 col-lg-4">
+            <%- include('partials/eventCard', { ev }) %>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

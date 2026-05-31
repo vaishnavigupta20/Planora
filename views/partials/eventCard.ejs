@@ -1,0 +1,34 @@
+<a href="/events/<%= ev._id %>" class="event-card-link">
+  <div class="event-card">
+    <div class="event-card-img">
+      <% if (ev.image) { %>
+        <img src="<%= ev.image %>" alt="<%= ev.title %>"/>
+      <% } else { %>
+        <div class="event-card-placeholder">
+          <% const icons = {'Conference':'🎤','Workshop':'🛠️','Meetup':'🤝','Concert':'🎵','Sports':'🏆','Festival':'🎊','Other':'🎉'}; %>
+          <span><%= icons[ev.category] || '🎉' %></span>
+        </div>
+      <% } %>
+      <span class="event-cat-badge"><%= ev.category %></span>
+      <% if (ev.ticketPrice === 0) { %><span class="event-free-badge">Free</span><% } %>
+    </div>
+    <div class="event-card-body">
+      <h5 class="event-card-title"><%= ev.title %></h5>
+      <div class="event-card-meta">
+        <span>📅 <%= new Date(ev.date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %></span>
+        <span>🕐 <%= ev.time %></span>
+      </div>
+      <div class="event-card-meta mt-1">
+        <span>📍 <%= ev.isOnline ? 'Online' : ev.location %></span>
+      </div>
+      <div class="event-card-footer">
+        <span class="event-spots"><%= ev.capacity - ev.registrations.length %> spots left</span>
+        <% if (ev.ticketPrice > 0) { %>
+          <span class="event-price">₹<%= ev.ticketPrice %></span>
+        <% } else { %>
+          <span class="event-price-free">Free</span>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</a>

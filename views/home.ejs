@@ -1,0 +1,112 @@
+<%- include('partials/head', { pageTitle: 'Home' }) %>
+<%- include('partials/nav') %>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container hero-content">
+    <div class="row align-items-center">
+      <div class="col-lg-6">
+        <span class="hero-tag">🎉 Plan · Promote · Manage</span>
+        <h1 class="hero-title">Bring Your Events <em>to Life</em></h1>
+        <p class="hero-desc">Create unforgettable experiences. Manage registrations, promote to thousands, and make every event a success.</p>
+        <div class="d-flex gap-3 flex-wrap mt-4">
+          <a href="/auth/register" class="btn btn-primary btn-lg">Get Started Free</a>
+          <a href="/browse" class="btn btn-outline-light btn-lg">Browse Events</a>
+        </div>
+      </div>
+      <div class="col-lg-6 d-none d-lg-block">
+        <div class="hero-visual">
+          <div class="hero-card hc-1"><span>🎤</span> Tech Summit 2025<br><small>500 registered</small></div>
+          <div class="hero-card hc-2"><span>🎵</span> Music Fest<br><small>1,200 attending</small></div>
+          <div class="hero-card hc-3"><span>🏃</span> City Marathon<br><small>89 spots left</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Strip -->
+<section class="stats-strip">
+  <div class="container">
+    <div class="row g-0 text-center">
+      <div class="col-md-3 stat-item"><span class="stat-num">10K+</span><span class="stat-label">Events Created</span></div>
+      <div class="col-md-3 stat-item"><span class="stat-num">250K+</span><span class="stat-label">Attendees Served</span></div>
+      <div class="col-md-3 stat-item"><span class="stat-num">99%</span><span class="stat-label">Organizer Satisfaction</span></div>
+      <div class="col-md-3 stat-item"><span class="stat-num">Free</span><span class="stat-label">To Get Started</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Upcoming Events -->
+<section class="section-pad">
+  <div class="container">
+    <div class="section-header mb-5">
+      <p class="section-tag">What's Happening</p>
+      <div class="d-flex justify-content-between align-items-end flex-wrap gap-2">
+        <h2 class="section-title">Upcoming Events</h2>
+        <a href="/browse" class="btn btn-outline-dark">View All →</a>
+      </div>
+    </div>
+    <% if (upcoming.length === 0) { %>
+      <div class="empty-state text-center py-5">
+        <div style="font-size:3rem">📭</div>
+        <p class="text-muted mt-2">No upcoming events yet.<% if (user && user.role === 'organizer') { %> <a href="/events/new/create">Create one!</a><% } %></p>
+      </div>
+    <% } else { %>
+    <div class="row g-4">
+      <% upcoming.forEach(ev => { %>
+      <div class="col-md-6 col-lg-4">
+        <%- include('partials/eventCard', { ev }) %>
+      </div>
+      <% }) %>
+    </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="section-pad bg-light-purple">
+  <div class="container">
+    <div class="section-header text-center mb-5">
+      <p class="section-tag">Simple Process</p>
+      <h2 class="section-title">How Eventful Works</h2>
+    </div>
+    <div class="row g-4 text-center">
+      <div class="col-md-4">
+        <div class="how-card">
+          <div class="how-icon">✍️</div>
+          <h5>Create Your Event</h5>
+          <p class="text-muted">Set up your event in minutes — add details, set capacity, upload a banner.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="how-card">
+          <div class="how-icon">📣</div>
+          <h5>Promote It</h5>
+          <p class="text-muted">Publish publicly and let attendees find and register for your event.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="how-card">
+          <div class="how-icon">📊</div>
+          <h5>Manage Attendees</h5>
+          <p class="text-muted">Track registrations in real-time from your organizer dashboard.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section text-center">
+  <div class="container">
+    <h2 class="cta-title">Ready to host your next event?</h2>
+    <p class="cta-sub">Join thousands of organizers already using Eventful.</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap mt-4">
+      <a href="/auth/register" class="btn btn-primary btn-lg">Start for Free</a>
+      <a href="/browse" class="btn btn-outline-light btn-lg">Browse Events</a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

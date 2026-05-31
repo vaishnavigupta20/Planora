@@ -1,0 +1,39 @@
+<%- include('../partials/head', { pageTitle: 'Attendees' }) %>
+<%- include('../partials/nav') %>
+
+<section class="section-pad">
+  <div class="container">
+    <a href="/dashboard" class="back-link mb-4 d-inline-block">← Back to Dashboard</a>
+    <h2 class="mb-1"><%= event.title %></h2>
+    <p class="text-muted mb-4"><%= event.registrations.length %> / <%= event.capacity %> registered</p>
+
+    <% if (event.registrations.length === 0) { %>
+      <div class="empty-state text-center py-5">
+        <div style="font-size:3rem">👥</div>
+        <p class="text-muted mt-2">No attendees registered yet.</p>
+      </div>
+    <% } else { %>
+    <div class="table-responsive">
+      <table class="dash-table">
+        <thead>
+          <tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Tickets</th><th>Registered On</th></tr>
+        </thead>
+        <tbody>
+          <% event.registrations.forEach((r, i) => { %>
+          <tr>
+            <td><%= i + 1 %></td>
+            <td><strong><%= r.name %></strong></td>
+            <td><%= r.email %></td>
+            <td><%= r.phone || '—' %></td>
+            <td><%= r.tickets %></td>
+            <td><%= new Date(r.registeredAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

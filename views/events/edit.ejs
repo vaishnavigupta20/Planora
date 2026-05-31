@@ -1,0 +1,85 @@
+<%- include('../partials/head', { pageTitle: 'Edit Event' }) %>
+<%- include('../partials/nav') %>
+
+<div class="page-hero">
+  <div class="container">
+    <h1 class="page-hero-title">Edit Event</h1>
+  </div>
+</div>
+
+<section class="section-pad">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="form-card">
+          <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+          <form action="/events/<%= event._id %>/edit" method="POST" enctype="multipart/form-data">
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label">Event Title *</label>
+                <input type="text" name="title" class="form-control" value="<%= event.title %>" required/>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Category</label>
+                <select name="category" class="form-select">
+                  <% ['Conference','Workshop','Meetup','Concert','Sports','Festival','Other'].forEach(c => { %>
+                    <option value="<%= c %>" <%= event.category === c ? 'selected' : '' %>><%= c %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                  <% ['draft','published','cancelled','completed'].forEach(s => { %>
+                    <option value="<%= s %>" <%= event.status === s ? 'selected' : '' %>><%= s.charAt(0).toUpperCase()+s.slice(1) %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Description *</label>
+                <textarea name="description" class="form-control" rows="5" required><%= event.description %></textarea>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Start Date</label>
+                <input type="date" name="date" class="form-control" value="<%= new Date(event.date).toISOString().split('T')[0] %>" required/>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Start Time</label>
+                <input type="text" name="time" class="form-control" value="<%= event.time %>" required/>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Location</label>
+                <input type="text" name="location" class="form-control" value="<%= event.location %>"/>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Capacity</label>
+                <input type="number" name="capacity" class="form-control" value="<%= event.capacity %>" min="<%= event.registrations.length %>"/>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Ticket Price (₹)</label>
+                <input type="number" name="ticketPrice" class="form-control" value="<%= event.ticketPrice %>" min="0" step="0.01"/>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Tags (comma-separated)</label>
+                <input type="text" name="tags" class="form-control" value="<%= event.tags.join(', ') %>"/>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Replace Banner Image</label>
+                <input type="file" name="image" class="form-control" accept="image/*"/>
+                <% if (event.image) { %>
+                  <img src="<%= event.image %>" class="mt-2" style="max-height:160px;border-radius:8px;object-fit:cover;width:100%"/>
+                <% } %>
+              </div>
+              <div class="col-12 d-flex gap-3">
+                <button type="submit" class="btn btn-primary btn-lg">Save Changes</button>
+                <a href="/events/<%= event._id %>" class="btn btn-outline-secondary btn-lg">Cancel</a>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,55 @@
+<%- include('../partials/head', { pageTitle: 'My Events' }) %>
+<%- include('../partials/nav') %>
+
+<div class="page-hero">
+  <div class="container">
+    <h1 class="page-hero-title">Welcome, <%= user.name.split(' ')[0] %> 👋</h1>
+    <p class="page-hero-sub">Your registered events</p>
+  </div>
+</div>
+
+<section class="section-pad">
+  <div class="container">
+    <% if (registeredEvents.length === 0) { %>
+      <div class="empty-state text-center py-5">
+        <div style="font-size:3rem">🎟️</div>
+        <h5 class="mt-3">No events yet</h5>
+        <p class="text-muted">Browse and register for events to see them here.</p>
+        <a href="/browse" class="btn btn-primary mt-3">Browse Events</a>
+      </div>
+    <% } else { %>
+    <div class="row g-4">
+      <% registeredEvents.forEach(ev => { %>
+      <div class="col-md-6 col-lg-4">
+        <div class="my-event-card">
+          <% if (ev.image) { %>
+            <div class="my-event-img"><img src="<%= ev.image %>" alt="<%= ev.title %>"/></div>
+          <% } else { %>
+            <div class="my-event-placeholder">🎉</div>
+          <% } %>
+          <div class="my-event-body">
+            <span class="badge-cat"><%= ev.category %></span>
+            <h5 class="mt-2"><%= ev.title %></h5>
+            <p class="text-muted small">📅 <%= new Date(ev.date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %> · 🕐 <%= ev.time %></p>
+            <p class="text-muted small">📍 <%= ev.isOnline ? 'Online' : ev.location %></p>
+            <% const myReg = ev.registrations.find(r => r.user.toString() === user._id); %>
+            <% if (myReg) { %>
+              <p class="small text-success">🎟️ <%= myReg.tickets %> ticket(s) registered</p>
+            <% } %>
+            <div class="d-flex gap-2 mt-3">
+              <a href="/events/<%= ev._id %>" class="btn btn-sm btn-primary">View Event</a>
+              <form action="/events/<%= ev._id %>/cancel-registration" method="POST">
+                <button class="btn btn-sm btn-outline-danger"
+                  onclick="return confirm('Cancel your registration?')">Cancel</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

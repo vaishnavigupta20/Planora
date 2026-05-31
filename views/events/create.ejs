@@ -1,0 +1,132 @@
+<%- include('../partials/head', { pageTitle: 'Create Event' }) %>
+<%- include('../partials/nav') %>
+
+<div class="page-hero">
+  <div class="container">
+    <h1 class="page-hero-title">Create a New Event</h1>
+    <p class="page-hero-sub">Fill in the details below to publish your event.</p>
+  </div>
+</div>
+
+<section class="section-pad">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="form-card">
+          <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+
+          <form action="/events/new/create" method="POST" enctype="multipart/form-data">
+            <h5 class="form-section-title">📋 Basic Info</h5>
+            <div class="row g-3 mb-4">
+              <div class="col-12">
+                <label class="form-label">Event Title *</label>
+                <input type="text" name="title" class="form-control" placeholder="Give your event a compelling name" required maxlength="150"/>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Category *</label>
+                <select name="category" class="form-select" required>
+                  <option value="">Choose a category</option>
+                  <% ['Conference','Workshop','Meetup','Concert','Sports','Festival','Other'].forEach(c => { %>
+                    <option value="<%= c %>"><%= c %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Ticket Price (₹) — 0 for free</label>
+                <input type="number" name="ticketPrice" class="form-control" min="0" step="0.01" value="0"/>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Description *</label>
+                <textarea name="description" class="form-control" rows="5"
+                  placeholder="Describe what attendees can expect..." required></textarea>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Tags <span class="text-muted">(comma-separated)</span></label>
+                <input type="text" name="tags" class="form-control" placeholder="e.g. tech, ai, networking"/>
+              </div>
+            </div>
+
+            <h5 class="form-section-title">📅 Date & Time</h5>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label">Start Date *</label>
+                <input type="date" name="date" class="form-control" min="<%= new Date().toISOString().split('T')[0] %>" required/>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">End Date <span class="text-muted">(optional)</span></label>
+                <input type="date" name="endDate" class="form-control"/>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Start Time *</label>
+                <input type="text" name="time" class="form-control" placeholder="e.g. 10:00 AM" required/>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Capacity *</label>
+                <input type="number" name="capacity" class="form-control" min="1" placeholder="Max attendees" required/>
+              </div>
+            </div>
+
+            <h5 class="form-section-title">📍 Location</h5>
+            <div class="row g-3 mb-4">
+              <div class="col-12">
+                <div class="form-check form-switch mb-2">
+                  <input class="form-check-input" type="checkbox" name="isOnline" id="isOnline" onchange="toggleOnline(this)"/>
+                  <label class="form-check-label" for="isOnline">This is an online event</label>
+                </div>
+              </div>
+              <div class="col-12" id="locationField">
+                <label class="form-label">Venue / Location *</label>
+                <input type="text" name="location" id="locationInput" class="form-control" placeholder="e.g. JW Marriott, Mumbai" required/>
+              </div>
+              <div class="col-12" id="onlineLinkField" style="display:none">
+                <label class="form-label">Online Event Link</label>
+                <input type="url" name="onlineLink" class="form-control" placeholder="https://meet.google.com/..."/>
+              </div>
+            </div>
+
+            <h5 class="form-section-title">🖼️ Banner Image</h5>
+            <div class="row g-3 mb-4">
+              <div class="col-12">
+                <input type="file" name="image" class="form-control" accept="image/*" id="bannerInput"/>
+                <div id="bannerPreview" class="mt-2" style="display:none">
+                  <img id="bannerImg" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px"/>
+                </div>
+              </div>
+            </div>
+
+            <h5 class="form-section-title">⚙️ Settings</h5>
+            <div class="row g-3 mb-4">
+              <div class="col-12">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="isPublic" id="isPublic" checked/>
+                  <label class="form-check-label" for="isPublic">Make this event publicly visible</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex gap-3">
+              <button type="submit" class="btn btn-primary btn-lg">🚀 Publish Event</button>
+              <a href="/dashboard" class="btn btn-outline-secondary btn-lg">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+function toggleOnline(cb) {
+  document.getElementById('locationField').style.display = cb.checked ? 'none' : 'block';
+  document.getElementById('locationInput').required = !cb.checked;
+  document.getElementById('onlineLinkField').style.display = cb.checked ? 'block' : 'none';
+}
+document.getElementById('bannerInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return document.getElementById('bannerPreview').style.display = 'none';
+  const r = new FileReader();
+  r.onload = ev => { document.getElementById('bannerImg').src = ev.target.result; document.getElementById('bannerPreview').style.display = 'block'; };
+  r.readAsDataURL(file);
+});
+</script>
+<%- include('../partials/footer') %>
