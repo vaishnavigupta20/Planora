@@ -1,4 +1,3 @@
-```markdown
 # Planora
 
 Planora is a full‑stack application built as part of my **Pinnacle Labs Internship Task**.  
